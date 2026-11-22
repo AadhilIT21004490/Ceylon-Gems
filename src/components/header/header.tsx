@@ -24,6 +24,11 @@ const account_menu = [
   { name: 'Checkout', href: '/checkout' },
   { name: 'Orders', href: '/orders' },
 ]
+const company_menu = [
+  { name: 'About us', href: '/about-us' },
+  { name: 'Contact us', href: '/contact' },
+  { name: 'Journal', href: '/blog' },
+]
 const mega_menus = [
   {
     name: 'Gemstones',
@@ -82,7 +87,7 @@ const Header = async ({ className, hasBottomBorder = true, variant = 'default', 
             {/* MAIN CENTER MENUS */}
             <div className="hidden lg:flex lg:gap-x-8">
               {/* DROPDOWN */}
-              <DropdownMenuPopover dropdownMenu={stone_menu}>Gemstones</DropdownMenuPopover>
+              {/* <DropdownMenuPopover dropdownMenu={stone_menu}>Gemstones</DropdownMenuPopover> */}
 
               {/* MEGA MENU */}
               <MegaMenuPopover
@@ -94,12 +99,12 @@ const Header = async ({ className, hasBottomBorder = true, variant = 'default', 
                 featuredCollections={featuredCollections}
                 variant={megamenuVariant}
               >
-                Explore
+                View All 
               </MegaMenuPopover>
 
               {/* TEXT LINKS */}
               <TextLink href="/collections/page-style-2/all">Shop</TextLink>
-              <DropdownMenuPopover dropdownMenu={account_menu}>Account</DropdownMenuPopover>
+              <DropdownMenuPopover dropdownMenu={company_menu}>About us</DropdownMenuPopover>
             </div>
 
             {/* RIGHT ICON BUTTONS */}
@@ -111,10 +116,10 @@ const Header = async ({ className, hasBottomBorder = true, variant = 'default', 
               <SearchIconPopover />
 
               {/* USER - DROPDOWN */}
-              <UserIconPopover />
+              {/* <UserIconPopover /> */}
 
               {/* CART */}
-              <CartIconBtn />
+              {/* <CartIconBtn /> */}
             </div>
           </div>
         </nav>

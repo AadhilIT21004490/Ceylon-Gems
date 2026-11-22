@@ -12,23 +12,28 @@ interface TProductFaq {
 
 const faqs_demo = [
   {
-    question: 'What does carat mean?',
-    answer:
-      'Carat measures a gemstone’s weight, not its size. One carat equals 0.2 grams, so stones of the same weight can look different in size depending on their cut.',
+    question: 'Are your gemstones natural?',
+    answer: 'Yes. We sell only natural stones of genuine value.',
   },
   {
-    question: 'What does heat treatment mean?',
-    answer:
-      'Heating is a long-established way of improving a gemstone’s colour and clarity. It is common in sapphires, and the result is generally permanent.',
+    question: 'Do you offer custom jewellery?',
+    answer: 'Yes. All of our jewellery is custom made to each client’s wishes.',
   },
   {
-    question: 'How do I choose the right stone?',
-    answer:
-      'Start with colour, as it usually matters most. Then compare clarity, cut and carat weight within your budget.',
+    question: 'Do you sell only coloured gemstones?',
+    answer: 'Not only. We also sell natural diamonds, each with its report.',
   },
   {
-    question: 'Can I ask about a specific stone?',
-    answer: 'Yes. Contact us with the name of the stone and we’ll be happy to help.',
+    question: 'Are your gemstones certified?',
+    answer: 'Yes, of course. Every stone comes with a report from a reputable testing lab.',
+  },
+  {
+    question: 'Can I buy coloured gems or diamonds without having jewellery made?',
+    answer: 'Yes, of course. You can buy loose stones on their own, with their reports.',
+  },
+  {
+    question: 'How can I place an order?',
+    answer: 'Send an enquiry to our team through our website or whatsapp or Instagram page and we’ll help you from there.',
   },
 ]
 
