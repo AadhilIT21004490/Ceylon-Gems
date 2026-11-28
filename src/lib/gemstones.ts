@@ -61,6 +61,7 @@ export const SHAPE_CUTS = [
 
 export const CLARITY_GRADES = [
   'IF (Internally Flawless)',
+  'Loupe Clean',
   'VVS1 - VVS2 (Very Very Slightly Included)',
   'VS1 - VS2 (Very Slightly Included)',
   'SI1 - SI2 (Slightly Included)',
