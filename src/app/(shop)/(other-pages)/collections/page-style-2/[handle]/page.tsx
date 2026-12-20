@@ -7,8 +7,10 @@ import StarSvg from '@/components/star-svg'
 import { Text } from '@/components/text'
 import { getCollectionByHandle } from '@/data'
 import { filterAndSortGems, getAvailableFilters } from '@/gem-filters'
+import { cleanQuery, searchGems } from '@/gem-search'
 import { getShopGemsByCollection } from '@/lib/shop-gems'
 import { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import CategoryFilters1 from '../../category-filters-1'
 import ProductSortDropdown from '../../product-sort-dropdown'
@@ -42,8 +44,11 @@ export default async function Collection({
     console.error(error)
     return null
   })
-  const products = filterAndSortGems(gems ?? [], await searchParams)
-  const filters = getAvailableFilters(gems ?? [])
+  const selection = await searchParams
+  const query = cleanQuery(selection.q)
+  const found = searchGems(gems ?? [], query)
+  const products = filterAndSortGems(found, selection)
+  const filters = getAvailableFilters(found)
   const breadcrumbs = [{ id: 1, name: 'Home', href: '/' }]
 
   return (
@@ -57,13 +62,22 @@ export default async function Collection({
           <div className="flex flex-col items-center py-14 text-center lg:py-20">
             <StarSvg />
             <Heading bigger level={1} className="mt-5">
-              <span data-slot="dim">Explore</span>
+              <span data-slot="dim">{query ? 'Results for' : 'Explore'}</span>
               <br />
-              <span data-slot="italic" className="underline">
-                {collection.title}
+              <span data-slot="italic" className={query ? 'break-words' : 'underline'}>
+                {query ? `“${query}”` : collection.title}
               </span>
             </Heading>
-            <Text className="mt-5 max-w-xl">{collection.description}</Text>
+            {query ? (
+              <Link
+                href={`/collections/page-style-2/${handle}`}
+                className="mt-5 text-sm text-zinc-900 uppercase underline"
+              >
+                Clear search
+              </Link>
+            ) : (
+              <Text className="mt-5 max-w-xl">{collection.description}</Text>
+            )}
           </div>
 
           <div className="flex justify-between gap-4">
@@ -95,16 +109,20 @@ export default async function Collection({
                     <Text className="font-medium">
                       {!gems
                         ? 'We could not load our gemstones'
-                        : gems.length
-                          ? 'No stones match your filters'
-                          : 'No stones here right now'}
+                        : query && !found.length
+                          ? `No stones match “${query}”`
+                          : gems.length
+                            ? 'No stones match your filters'
+                            : 'No stones here right now'}
                     </Text>
                     <Text className="mt-2 text-zinc-500">
                       {!gems
                         ? 'Please refresh the page in a moment.'
-                        : gems.length
-                          ? 'Try removing a filter to see more gemstones.'
-                          : 'Please check back soon, or browse all gemstones.'}
+                        : query && !found.length
+                          ? 'Check the spelling, or try a type, colour, shape, origin or SKU.'
+                          : gems.length
+                            ? 'Try removing a filter to see more gemstones.'
+                            : 'Please check back soon, or browse all gemstones.'}
                     </Text>
                   </div>
                 )}
