@@ -4,12 +4,12 @@ import { useAside } from '@/components/aside'
 import { Checkbox, CheckboxField, CheckboxGroup } from '@/components/checkbox'
 import { Fieldset, Label, Legend } from '@/components/fieldset'
 import { Text } from '@/components/text'
-import { gemFilters } from '@/gem-filters'
+import type { GemFilter } from '@/gem-filters'
 import { useGemFilters } from '@/hooks/use-gem-filters'
 import { PlusSignIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
-const CategoryFilters1 = () => {
+const CategoryFilters1 = ({ filters }: { filters: GemFilter[] }) => {
   const { open: openAside } = useAside()
   const { isSelected, toggle, clear, hasSelection } = useGemFilters()
 
@@ -40,7 +40,7 @@ const CategoryFilters1 = () => {
         ) : null}
 
         <form className="divide-y divide-gray-200">
-          {gemFilters.map((section) => (
+          {filters.map((section) => (
             <div key={section.id} className="py-8 first:pt-0 last:pb-0">
               <Fieldset>
                 <Legend className="block">

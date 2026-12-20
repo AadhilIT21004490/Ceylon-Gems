@@ -1,43 +1,4 @@
-export async function getOrder(number: string) {
-  return (await getOrders()).find((order) => order.number.toString() === number)
-}
-
-// Sample orders: replace with real customer orders once the store has a backend.
-export async function getOrders() {
-  const delivered = await getOrderItems(['emerald-cut-tsavorite-garnet'])
-  const shipped = await getCartProducts()
-
-  return [
-    {
-      number: '4657',
-      placedOn: 'October 28, 2026',
-      placedDatetime: '2026-10-28',
-      statusLabel: 'Shipped',
-      status: 'Shipped on October 30, 2026',
-      step: 2,
-      items: shipped,
-      totals: getOrderTotals(shipped, deliveryMethods[0].price),
-      address: ['Floyd Miles', 'Villa 12, Al Wasl Road', 'Dubai, United Arab Emirates'],
-      email: 'f•••@example.com',
-      phone: '+971 •• ••• ••40',
-      payment: { last4: '4242', expires: '02 / 29' },
-    },
-    {
-      number: '4376',
-      placedOn: 'August 14, 2026',
-      placedDatetime: '2026-08-14',
-      statusLabel: 'Delivered',
-      status: 'Delivered on August 18, 2026',
-      step: 3,
-      items: delivered,
-      totals: getOrderTotals(delivered, deliveryMethods[1].price),
-      address: ['Floyd Miles', 'Villa 12, Al Wasl Road', 'Dubai, United Arab Emirates'],
-      email: 'f•••@example.com',
-      phone: '+971 •• ••• ••40',
-      payment: { last4: '4242', expires: '02 / 29' },
-    },
-  ]
-}
+import type { AvailabilityStatus } from './lib/gemstones'
 
 export function getCountries() {
   return [
@@ -388,58 +349,17 @@ export function getBlogPostsByHandle(handle: string) {
   }
 }
 
-// Sample delivery options: replace with your real courier services and prices.
-export const deliveryMethods = [
-  { id: 'tracked', title: 'Tracked Delivery', turnaround: '5–8 business days', price: 75 },
-  { id: 'express', title: 'Express Delivery', turnaround: '2–3 business days', price: 150 },
-]
-
-const VAT_RATE = 0.05
-
-export function getOrderTotals(items: { price: number }[], shipping: number) {
-  const subtotal = items.reduce((sum, item) => sum + item.price, 0)
-  const vat = Math.round((subtotal + shipping) * VAT_RATE * 100) / 100
-  return { subtotal, shipping, vat, total: subtotal + shipping + vat }
-}
-
-export function getGemSpecs(gem: NonNullable<TProductItem['gem']>) {
+export function getGemSpecs(gem: TGem) {
   return [
     { label: 'Carat', value: `${gem.carat.toFixed(2)} ct` },
     { label: 'Cut', value: gem.shapeLabel },
     { label: 'Color', value: gem.colorLabel },
     { label: 'Origin', value: gem.originLabel },
     { label: 'Treatment', value: gem.treatmentLabel },
+    ...(gem.clarityLabel ? [{ label: 'Clarity', value: gem.clarityLabel }] : []),
+    ...(gem.dimensions ? [{ label: 'Dimensions', value: gem.dimensions }] : []),
+    ...(gem.sku ? [{ label: 'SKU', value: gem.sku }] : []),
   ]
-}
-
-async function getOrderItems(handles: string[]) {
-  const gems = await getGemProducts()
-
-  return handles.flatMap((handle) => {
-    const product = gems.find((item) => item.handle === handle)
-    if (!product?.gem) return []
-    const { gem } = product
-
-    return [
-      {
-        id: product.id,
-        name: product.title,
-        handle: product.handle,
-        type: gem.type,
-        price: product.price,
-        imageSrc: product.images[0].src,
-        imageAlt: product.images[0].alt,
-        specs: getGemSpecs(gem),
-      },
-    ]
-  })
-}
-
-export type TOrderItem = Awaited<ReturnType<typeof getOrderItems>>[number]
-
-// Sample cart: replace with the customer's real cart once the store has a backend.
-export async function getCartProducts() {
-  return getOrderItems(['oval-ceylon-sapphire', 'cushion-pyrope-garnet'])
 }
 
 // ------------------------ SKINCARE DATA ------------------------
@@ -635,8 +555,7 @@ export async function getHijabGroupCollections() {
 // ------------------------ FASHION DATA ------------------------
 // ------------------------ FASHION DATA ------------------------
 export async function getFashionCollections() {
-  const gems = await getGemProducts()
-  const byVariety = (variety: string) => gems.filter((product) => product.gem?.variety === variety)
+  // The stones themselves come from the database (see lib/shop-gems.ts).
   return [
     {
       id: '1',
@@ -645,7 +564,7 @@ export async function getFashionCollections() {
       description: 'Deep, fiery red garnets prized for their rich colour and lively sparkle.',
       updatedAt: '2025-05-06T10:00:00-04:00',
       image: '/images/fashion/pyrope.jpg',
-      products: byVariety('pyrope-garnet'),
+      products: [],
     },
     {
       id: '2',
@@ -654,7 +573,7 @@ export async function getFashionCollections() {
       description: 'A vivid green variety of garnet, admired for its brilliance and rarity.',
       updatedAt: '2025-05-06T10:00:00-04:00',
       image: '/images/fashion/tsavo.jpg',
-      products: byVariety('tsavorite'),
+      products: [],
     },
     {
       id: '3',
@@ -663,7 +582,7 @@ export async function getFashionCollections() {
       description: 'Glowing orange garnets with a warm, radiant colour.',
       updatedAt: '2025-05-06T10:00:00-04:00',
       image: '/images/fashion/spess.jpg',
-      products: byVariety('spessartine'),
+      products: [],
     },
     {
       id: '4',
@@ -672,59 +591,12 @@ export async function getFashionCollections() {
       description: 'A timeless favourite, celebrated for its deep blue colour and lasting brilliance.',
       updatedAt: '2025-05-06T10:00:00-04:00',
       image: '/images/fashion/blue.jpg',
-      products: byVariety('blue-sapphire'),
+      products: [],
     },
   ]
 }
-export async function getFashionGroupCollections() {
-  const collections = await getFashionCollections()
-  return [
-    {
-      title: 'NEW ARRIVALS',
-      handle: 'new-arrivals',
-      description: 'lorem ipsum',
-      collections,
-    },
-    {
-      title: 'Best Selling',
-      handle: 'best-selling',
-      description: 'The gemstones our customers love most, chosen for their colour, clarity and brilliance.',
-      collections,
-    },
-    {
-      title: 'Traditional Stones',
-      handle: 'accessories',
-      description: 'Classic gemstones treasured for generations, each one selected for its natural beauty.',
-      collections,
-    },
-    {
-      title: 'Abroad Stones',
-      handle: 'footwear',
-      description: 'Remarkable gemstones sourced from around the world to complement our collection.',
-      collections,
-    },
-    {
-      title: 'Jewelry',
-      handle: 'jewelry',
-      description: 'lorem ipsum',
-      collections,
-    },
-  ]
-}
-
 // ------------------------ COMMON DEMO DATA ------------------------
 // ------------------------  COMMON DEMO DATA ------------------------
-export async function getGroupCollections(theme: 'fashion' | 'hijab' | 'skincare') {
-  if (theme === 'fashion') {
-    return getFashionGroupCollections()
-  }
-  if (theme === 'hijab') {
-    return getHijabGroupCollections()
-  }
-  if (theme === 'skincare') {
-    return getSkincareGroupCollections()
-  }
-}
 export async function getCollections(theme: 'fashion' | 'hijab' | 'skincare' | 'all') {
   if (theme === 'fashion') {
     return await getFashionCollections()
@@ -761,7 +633,7 @@ export async function getCollectionByHandle(handle: string) {
         'Browse our full selection of natural gemstones. Filter by type, cut, carat, colour, origin and treatment to find your perfect stone.',
       updatedAt: '2025-05-06T10:00:00-04:00',
       image: '/images/fashion/blue.jpg',
-      products: await getGemProducts(),
+      products: [],
     }
   }
   const allCollections = await getCollections('all')
@@ -1917,122 +1789,10 @@ export async function getProducts() {
       ],
       collections: [{ title: 'Modest Elegance', id: 2003, handle: 'modest-elegance' }],
     },
-    // Sample stones: replace the prices and gem details with your real stock.
-    {
-      id: 9001,
-      title: 'Oval Ceylon Sapphire',
-      handle: 'oval-ceylon-sapphire',
-      vendor: 'Sapphire',
-      tags: ['Gemstone'],
-      price: 6800,
-      images: [{ src: '/images/fashion/blue.jpg', width: 800, height: 800, alt: 'Oval blue sapphire' }],
-      featured_image: { src: '/images/fashion/blue.jpg', width: 800, height: 800, alt: 'Oval blue sapphire' },
-      options: [],
-      selected_options: [{ name: 'Color', value: 'Blue' }],
-      collections: [{ title: 'Gemstones', id: 2004, handle: 'gemstones' }],
-      gem: {
-        variety: 'blue-sapphire',
-        description: 'An oval sapphire with a rich, even blue colour. Sapphires are among the hardest natural gemstones, which makes them a lasting choice for jewellery.',
-        colorLabel: 'Blue',
-        originLabel: 'Ceylon (Sri Lanka)',
-        treatmentLabel: 'Heated',
-        type: 'sapphire',
-        shape: 'oval',
-        shapeLabel: 'Oval',
-        carat: 1.25,
-        color: 'blue',
-        origin: ['ceylon'],
-        treatment: 'heated',
-      },
-    },
-    {
-      id: 9002,
-      title: 'Cushion Pyrope Garnet',
-      handle: 'cushion-pyrope-garnet',
-      vendor: 'Garnet',
-      tags: ['Gemstone'],
-      price: 3800,
-      images: [{ src: '/images/fashion/pyrope.jpg', width: 800, height: 800, alt: 'Cushion cut pyrope garnet' }],
-      featured_image: { src: '/images/fashion/pyrope.jpg', width: 800, height: 800, alt: 'Cushion cut pyrope garnet' },
-      options: [],
-      selected_options: [{ name: 'Color', value: 'Red' }],
-      collections: [{ title: 'Gemstones', id: 2004, handle: 'gemstones' }],
-      gem: {
-        variety: 'pyrope-garnet',
-        description: 'A cushion cut pyrope garnet with a deep, fiery red colour and bright, lively facets. A striking centre stone with plenty of presence.',
-        colorLabel: 'Red',
-        originLabel: 'Ceylon (Sri Lanka)',
-        treatmentLabel: 'Untreated',
-        type: 'garnet',
-        shape: 'cushion',
-        shapeLabel: 'Cushion',
-        carat: 5.2,
-        color: 'red',
-        origin: ['ceylon', 'untreated'],
-        treatment: 'untreated',
-      },
-    },
-    {
-      id: 9003,
-      title: 'Emerald Cut Tsavorite Garnet',
-      handle: 'emerald-cut-tsavorite-garnet',
-      vendor: 'Garnet',
-      tags: ['Gemstone'],
-      price: 12500,
-      images: [{ src: '/images/fashion/tsavo.jpg', width: 1995, height: 1995, alt: 'Emerald cut tsavorite garnet' }],
-      featured_image: { src: '/images/fashion/tsavo.jpg', width: 1995, height: 1995, alt: 'Emerald cut tsavorite garnet' },
-      options: [],
-      selected_options: [{ name: 'Color', value: 'Green' }],
-      collections: [{ title: 'Gemstones', id: 2004, handle: 'gemstones' }],
-      gem: {
-        variety: 'tsavorite',
-        description: 'An emerald cut tsavorite, the vivid green variety of garnet. Its saturated colour and brilliance make it a favourite among gem collectors.',
-        colorLabel: 'Green',
-        originLabel: 'Tanzania',
-        treatmentLabel: 'Untreated',
-        type: 'garnet',
-        shape: 'emerald-cut',
-        shapeLabel: 'Emerald Cut',
-        carat: 2.4,
-        color: 'green',
-        origin: ['other', 'untreated'],
-        treatment: 'untreated',
-      },
-    },
-    {
-      id: 9004,
-      title: 'Oval Spessartine Garnet',
-      handle: 'oval-spessartine-garnet',
-      vendor: 'Garnet',
-      tags: ['Gemstone'],
-      price: 850,
-      images: [{ src: '/images/fashion/spess.jpg', width: 1000, height: 1000, alt: 'Oval spessartine garnet' }],
-      featured_image: { src: '/images/fashion/spess.jpg', width: 1000, height: 1000, alt: 'Oval spessartine garnet' },
-      options: [],
-      selected_options: [{ name: 'Color', value: 'Orange' }],
-      collections: [{ title: 'Gemstones', id: 2004, handle: 'gemstones' }],
-      gem: {
-        variety: 'spessartine',
-        description: 'An oval spessartine garnet with a warm, glowing orange colour. An eye-catching stone that brings energy to any design.',
-        colorLabel: 'Orange',
-        originLabel: 'Namibia',
-        treatmentLabel: 'Untreated',
-        type: 'garnet',
-        shape: 'oval',
-        shapeLabel: 'Oval',
-        carat: 0.95,
-        color: 'orange',
-        origin: ['other', 'untreated'],
-        treatment: 'untreated',
-      },
-    },
   ]
 }
-export async function getGemProducts() {
-  const allProducts = await getProducts()
-  return allProducts.filter((product) => product.gem)
-}
-export function formatPrice(price: number) {
+export function formatPrice(price: number | null) {
+  if (price === null) return 'Price on request'
   const minimumFractionDigits = Number.isInteger(price) ? 0 : 2
   return `AED ${price.toLocaleString('en-US', { minimumFractionDigits, maximumFractionDigits: 2 })}`
 }
@@ -2054,16 +1814,44 @@ export async function getProductByHandle(handle: string) {
   // lower case the handle
   handle = handle.toLowerCase()
   const allProducts = await getProducts()
-  const product = allProducts?.find((product) => product?.handle === handle) as TProductItem
+  const product = allProducts?.find((product) => product?.handle === handle)
   if (!product) {
     return null
   }
   return {
     ...product,
-    description: product.gem?.description ?? 'lorem ipsum dolor...',
+    description: 'lorem ipsum dolor...',
   }
 }
 
 // COMMON Types ------------------------------------------------------------------------
 export type TCollection = Awaited<ReturnType<typeof getSkincareCollections>>[number]
-export type TProductItem = Awaited<ReturnType<typeof getProducts>>[number]
+export type TGem = {
+  variety: string
+  description: string
+  type: string
+  shape: string
+  shapeLabel: string
+  carat: number
+  color: string | string[]
+  colorLabel: string
+  origin: string[]
+  originLabel: string
+  treatment: string
+  treatmentLabel: string
+  // Only on stones from the database
+  clarityLabel?: string
+  dimensions?: string
+  sku?: string
+}
+type TSampleProduct = Awaited<ReturnType<typeof getProducts>>[number]
+export type TProductItem = Omit<TSampleProduct, 'id' | 'price' | 'gem'> & {
+  id: number | string
+  /** In AED. Null means "price on request". */
+  price: number | null
+  gem?: TGem
+  // Only on stones from the database
+  availability?: AvailabilityStatus
+  stockQty?: number
+  certificateUrl?: string | null
+}

@@ -57,36 +57,10 @@ const AsideSidebarNavigation = ({ className }: Props) => {
                 Shop
               </TextLink>
               <TextLink
-                href="/cart"
-                className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-medium hover:bg-zinc-50"
-              >
-                Cart
-              </TextLink>
-              <TextLink
-                href="/orders"
-                className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-medium hover:bg-zinc-50"
-              >
-                Orders
-              </TextLink>
-              <TextLink
                 href="/contact"
                 className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-medium hover:bg-zinc-50"
               >
                 Contact
-              </TextLink>
-            </div>
-            <div className="py-6">
-              <TextLink
-                href="/login"
-                className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-medium hover:bg-zinc-50"
-              >
-                Sign in
-              </TextLink>
-              <TextLink
-                href="/register"
-                className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-medium hover:bg-zinc-50"
-              >
-                Register
               </TextLink>
             </div>
           </div>

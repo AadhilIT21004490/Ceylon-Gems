@@ -1,3 +1,4 @@
+import AsideCategoryFilters from '@/components/aside-category-filters'
 import Breadcrumb from '@/components/breadcrumb'
 import { Divider } from '@/components/divider'
 import { Heading } from '@/components/heading'
@@ -5,7 +6,8 @@ import ProductCard from '@/components/product-card'
 import StarSvg from '@/components/star-svg'
 import { Text } from '@/components/text'
 import { getCollectionByHandle } from '@/data'
-import { filterAndSortGems } from '@/gem-filters'
+import { filterAndSortGems, getAvailableFilters } from '@/gem-filters'
+import { getShopGemsByCollection } from '@/lib/shop-gems'
 import { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import CategoryFilters1 from '../../category-filters-1'
@@ -36,8 +38,12 @@ export default async function Collection({
   if (!collection) {
     return redirect('/collections/page-style-2/all')
   }
-  const gems = collection.products.filter((product) => product.gem)
-  const products = filterAndSortGems(gems, await searchParams)
+  const gems = await getShopGemsByCollection(handle).catch((error) => {
+    console.error(error)
+    return null
+  })
+  const products = filterAndSortGems(gems ?? [], await searchParams)
+  const filters = getAvailableFilters(gems ?? [])
   const breadcrumbs = [{ id: 1, name: 'Home', href: '/' }]
 
   return (
@@ -71,7 +77,7 @@ export default async function Collection({
 
           <div className="pt-10 pb-16 sm:pt-12 sm:pb-24">
             <div className="lg:grid lg:grid-cols-3 lg:gap-x-8 xl:grid-cols-4">
-              <CategoryFilters1 />
+              <CategoryFilters1 filters={filters} />
 
               <section aria-labelledby="product-heading" className="mt-6 lg:col-span-2 lg:mt-0 xl:col-span-3">
                 <h2 id="product-heading" className="sr-only">
@@ -86,8 +92,20 @@ export default async function Collection({
                   </div>
                 ) : (
                   <div className="py-16 text-center">
-                    <Text className="font-medium">No stones match your filters</Text>
-                    <Text className="mt-2 text-zinc-500">Try removing a filter to see more gemstones.</Text>
+                    <Text className="font-medium">
+                      {!gems
+                        ? 'We could not load our gemstones'
+                        : gems.length
+                          ? 'No stones match your filters'
+                          : 'No stones here right now'}
+                    </Text>
+                    <Text className="mt-2 text-zinc-500">
+                      {!gems
+                        ? 'Please refresh the page in a moment.'
+                        : gems.length
+                          ? 'Try removing a filter to see more gemstones.'
+                          : 'Please check back soon, or browse all gemstones.'}
+                    </Text>
                   </div>
                 )}
               </section>
@@ -97,6 +115,8 @@ export default async function Collection({
       </div>
 
       <Divider />
+
+      <AsideCategoryFilters filters={filters} />
     </div>
   )
 }

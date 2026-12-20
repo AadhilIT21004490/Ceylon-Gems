@@ -4,7 +4,7 @@ import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react
 
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { gemFilters } from '@/gem-filters'
+import type { GemFilter } from '@/gem-filters'
 import { useGemFilters } from '@/hooks/use-gem-filters'
 import clsx from 'clsx'
 import { Aside } from './aside/aside'
@@ -13,10 +13,11 @@ import { Fieldset, Label, Legend } from './fieldset'
 import { Text } from './text'
 
 interface Props {
+  filters: GemFilter[]
   className?: string
 }
 
-const AsideCategoryFilters = ({ className = '' }: Props) => {
+const AsideCategoryFilters = ({ filters, className = '' }: Props) => {
   const { isSelected, toggle, clear, hasSelection } = useGemFilters()
 
   return (
@@ -28,7 +29,7 @@ const AsideCategoryFilters = ({ className = '' }: Props) => {
           <div className="flow-root">
             {/* Filters */}
             <form className="">
-              {gemFilters.map((section) => (
+              {filters.map((section) => (
                 <Disclosure key={section.id} as="div" className="border-b border-zinc-200 pt-4 pb-4">
                   <Fieldset>
                     <Legend className="w-full">

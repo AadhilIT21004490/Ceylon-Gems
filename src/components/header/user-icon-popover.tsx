@@ -5,17 +5,13 @@ import {
   FavouriteIcon,
   Logout01Icon,
   Settings03Icon,
-  ShoppingBasket01Icon,
   UserCircleIcon,
-  UserListIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Text, TextLink } from '../text'
 
 const userMenu = [
-  { name: 'My account', href: '/orders', icon: UserListIcon },
   { name: 'Account settings', href: '/settings', icon: Settings03Icon },
-  { name: 'Orders', href: '/orders/4657', icon: ShoppingBasket01Icon },
   { name: 'Wishlist', href: '/collections/page-style-2/all', icon: FavouriteIcon },
   { name: 'Sign out', href: '#', icon: Logout01Icon },
 ]
