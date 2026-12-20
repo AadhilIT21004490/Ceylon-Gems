@@ -1,21 +1,20 @@
 'use client'
 
-import { useAside } from '@/components/aside'
 import Breadcrumb from '@/components/breadcrumb'
 import ButtonLargeWithIcon from '@/components/button-large-with-icon'
 import { Heading } from '@/components/heading'
 import InputNumber from '@/components/input-number'
 import { Text } from '@/components/text'
 import { formatPrice, getGemSpecs, TProductItem } from '@/data'
-import { ShoppingBag03Icon } from '@hugeicons/core-free-icons'
+import { WhatsappIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { getWhatsappEnquiryUrl } from '@/lib/whatsapp'
 import clsx from 'clsx'
 import { useState } from 'react'
 
-export function ProductForm({ product }: { product: TProductItem }) {
-  const { open: openAside } = useAside()
-  const { options, selected_options, collections, title, price } = product
-  const status = 'in stock'
+export function ProductForm({ product, pageUrl }: { product: TProductItem; pageUrl?: string }) {
+  const whatsappUrl = getWhatsappEnquiryUrl(product, pageUrl)
+  const { options, selected_options, collections, title, price, availability, stockQty = 1, certificateUrl } = product
 
   const collection = collections[0]
   const currentColor = selected_options.filter((option) => option.name === 'Color')?.[0].value
@@ -53,6 +52,7 @@ export function ProductForm({ product }: { product: TProductItem }) {
             <Text className="text-xs text-white">{product.vendor}</Text>
           </div>
           <Text className="text-xl">{formatPrice(price)}</Text>
+          {availability ? <Text className="text-zinc-500">{availability}</Text> : null}
         </div>
       </div>
 
@@ -68,7 +68,18 @@ export function ProductForm({ product }: { product: TProductItem }) {
         </dl>
       ) : null}
 
-      {/* ---------- ADD TO CART FORM ----------  */}
+      {certificateUrl ? (
+        <a
+          href={certificateUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-block text-sm text-zinc-900 underline"
+        >
+          View certificate
+        </a>
+      ) : null}
+
+      {/* ---------- ENQUIRY ----------  */}
       <form className="mt-10 block">
         {/* Variants */}
         <div className="flex flex-col gap-7">
@@ -124,19 +135,25 @@ export function ProductForm({ product }: { product: TProductItem }) {
           })}
         </div>
 
-        {/* Add to cart button */}
+        {/* Orders are agreed with the seller over WhatsApp */}
         <div className="mt-14 flex flex-col gap-8">
           {product.gem ? (
-            <Text className="text-zinc-500">One of a kind</Text>
+            <Text className="text-zinc-500">{stockQty > 1 ? `${stockQty} available` : 'One of a kind'}</Text>
           ) : (
             <InputNumber className="gap-x-5" label="Qty" defaultValue={quantity} onChange={setQuantity} />
           )}
-          <ButtonLargeWithIcon
-            icon={<HugeiconsIcon icon={ShoppingBag03Icon} size={20} color="currentColor" strokeWidth={1.5} />}
-            onClick={() => openAside('cart')}
-          >
-            Add to cart
-          </ButtonLargeWithIcon>
+          {whatsappUrl ? (
+            <ButtonLargeWithIcon
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<HugeiconsIcon icon={WhatsappIcon} size={20} color="currentColor" strokeWidth={1.5} />}
+            >
+              Enquire about this stone
+            </ButtonLargeWithIcon>
+          ) : (
+            <ButtonLargeWithIcon href="/contact">Enquire about this stone</ButtonLargeWithIcon>
+          )}
         </div>
       </form>
     </div>

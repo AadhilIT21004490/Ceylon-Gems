@@ -8,6 +8,8 @@ interface ButtonLargeWithIconProps {
   children?: React.ReactNode
   icon?: React.ReactNode
   href?: string
+  target?: string
+  rel?: string
   onClick?: () => void
 }
 

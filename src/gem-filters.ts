@@ -1,22 +1,29 @@
 import type { TProductItem } from '@/data'
+import { GEMSTONE_TYPES, SHAPE_CUTS } from '@/lib/gemstones'
 
 type GemFilterOption = { value: string; label: string; min?: number; max?: number }
-type GemFilter = { id: string; name: string; options: GemFilterOption[] }
+export type GemFilter = { id: string; name: string; options: GemFilterOption[] }
+
+export const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+// "Blue Sapphire" and "Pink Sapphire" are both found under "Sapphire".
+const FAMILIES = ['Sapphire', 'Garnet', 'Tourmaline', 'Topaz']
+const familyName = (type: string) => FAMILIES.find((family) => type.endsWith(family)) ?? type
+
+export const gemTypeFamily = (type: string) => slugify(familyName(type))
+
+const toOptions = (labels: readonly string[]) =>
+  [...new Set(labels)].map((label) => ({ value: slugify(label), label }))
 
 export const gemFilters: GemFilter[] = [
   {
     id: 'type',
     name: 'Gemstone Type',
-    options: [
-      { value: 'ruby', label: 'Ruby' },
-      { value: 'sapphire', label: 'Sapphire' },
-      { value: 'emerald', label: 'Emerald' },
-      { value: 'tanzanite', label: 'Tanzanite' },
-      { value: 'opal', label: 'Opal' },
-      { value: 'tourmaline', label: 'Tourmaline' },
-      { value: 'aquamarine', label: 'Aquamarine' },
-      { value: 'garnet', label: 'Garnet' },
-    ],
+    options: toOptions(GEMSTONE_TYPES.map(familyName)),
   },
   {
     id: 'price',
@@ -31,16 +38,7 @@ export const gemFilters: GemFilter[] = [
   {
     id: 'shape',
     name: 'Shape / Cut',
-    options: [
-      { value: 'round', label: 'Round' },
-      { value: 'oval', label: 'Oval' },
-      { value: 'emerald-cut', label: 'Emerald Cut' },
-      { value: 'pear', label: 'Pear' },
-      { value: 'cushion', label: 'Cushion' },
-      { value: 'marquise', label: 'Marquise' },
-      { value: 'asscher', label: 'Asscher' },
-      { value: 'cabochon', label: 'Cabochon' },
-    ],
+    options: toOptions(SHAPE_CUTS),
   },
   {
     id: 'carat',
@@ -62,6 +60,8 @@ export const gemFilters: GemFilter[] = [
       { value: 'yellow', label: 'Yellow' },
       { value: 'orange', label: 'Orange' },
       { value: 'pink', label: 'Pink' },
+      { value: 'purple', label: 'Purple' },
+      { value: 'colourless', label: 'Colourless / White' },
       { value: 'multi-color', label: 'Multi-color' },
     ],
   },
@@ -74,7 +74,6 @@ export const gemFilters: GemFilter[] = [
       { value: 'colombian', label: 'Colombian' },
       { value: 'zambian', label: 'Zambian' },
       { value: 'other', label: 'Other Origins' },
-      { value: 'untreated', label: 'Unheated / Untreated' },
     ],
   },
   {
@@ -85,6 +84,7 @@ export const gemFilters: GemFilter[] = [
       { value: 'heated', label: 'Heated' },
       { value: 'oiled', label: 'Oiled' },
       { value: 'diffused', label: 'Diffused' },
+      { value: 'other', label: 'Other / Not Tested' },
     ],
   },
 ]
@@ -106,13 +106,13 @@ function matches(product: TProductItem, filterId: string, option: GemFilterOptio
     case 'type':
       return gem.type === option.value
     case 'price':
-      return inRange(product.price, option)
+      return product.price !== null && inRange(product.price, option)
     case 'shape':
       return gem.shape === option.value
     case 'carat':
       return inRange(gem.carat, option)
     case 'color':
-      return gem.color === option.value
+      return [gem.color].flat().includes(option.value)
     case 'origin':
       return gem.origin.includes(option.value)
     case 'treatment':
@@ -120,6 +120,16 @@ function matches(product: TProductItem, filterId: string, option: GemFilterOptio
     default:
       return false
   }
+}
+
+/** Keeps only the options that at least one of these stones matches, so shoppers never tick a box that finds nothing. */
+export function getAvailableFilters(products: TProductItem[]) {
+  return gemFilters
+    .map((filter) => ({
+      ...filter,
+      options: filter.options.filter((option) => products.some((product) => matches(product, filter.id, option))),
+    }))
+    .filter((filter) => filter.options.length)
 }
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -133,11 +143,12 @@ export function filterAndSortGems(products: TProductItem[], searchParams: Search
     return remaining.filter((product) => options.some((option) => matches(product, filter.id, option)))
   }, products)
 
+  // Stones without a price go last in both price orders.
   switch (searchParams.sort) {
     case 'price-asc':
-      return [...result].sort((a, b) => a.price - b.price)
+      return [...result].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || 0)
     case 'price-desc':
-      return [...result].sort((a, b) => b.price - a.price)
+      return [...result].sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
     case 'carat-desc':
       return [...result].sort((a, b) => (b.gem?.carat ?? 0) - (a.gem?.carat ?? 0))
     default:

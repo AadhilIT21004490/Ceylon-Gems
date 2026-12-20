@@ -3,7 +3,6 @@ import { getFashionCollections } from '@/data'
 import clsx from 'clsx'
 import Link from 'next/link'
 import { TextLink } from '../text'
-import CartIconBtn from './cart-icon-btn'
 import HeaderScrollWrapper from './header-scroll-wrapper'
 import DropdownMenuPopover from './dropdown-menu-popover'
 import HamburgerIconMenu from './hamburger-icon-menu'
@@ -18,12 +17,6 @@ const stone_menu = [
   { name: 'Tsavorite', href: '/collections/page-style-2/tsavorite' },
   { name: 'Spessartine', href: '/collections/page-style-2/spessartine' },
 ]
-const account_menu = [
-  { name: 'Login / Sign up', href: '/login' },
-  { name: 'Cart', href: '/cart' },
-  { name: 'Checkout', href: '/checkout' },
-  { name: 'Orders', href: '/orders' },
-]
 const company_menu = [
   { name: 'About us', href: '/about-us' },
   { name: 'Contact us', href: '/contact' },
@@ -34,11 +27,6 @@ const mega_menus = [
     name: 'Gemstones',
     href: '#',
     chidren: stone_menu,
-  },
-  {
-    name: 'Your account',
-    href: '#',
-    chidren: account_menu,
   },
   {
     name: 'Company',
@@ -117,9 +105,6 @@ const Header = async ({ className, hasBottomBorder = true, variant = 'default', 
 
               {/* USER - DROPDOWN */}
               {/* <UserIconPopover /> */}
-
-              {/* CART */}
-              {/* <CartIconBtn /> */}
             </div>
           </div>
         </nav>

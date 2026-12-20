@@ -11,7 +11,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, className, imageRatio = 'aspect-3/4' }: ProductCardProps) {
-  const { id, title, price, featured_image, handle, images, tags, vendor, selected_options, gem } = product
+  const { id, title, price, featured_image, handle, images, tags, vendor, selected_options, gem, availability } = product
 
   // find the product color
   const color = selected_options.find((option) => option.name === 'Color')?.value
@@ -64,6 +64,7 @@ export default function ProductCard({ product, className, imageRatio = 'aspect-3
         </div>
         <Text className="mt-0.5 text-xs text-zinc-500">
           {gem ? `${gem.carat.toFixed(2)} ct · ${gem.shapeLabel}` : (color ?? size ?? '')}
+          {availability && availability !== 'In Stock' ? ` · ${availability}` : ''}
         </Text>
       </div>
     </div>

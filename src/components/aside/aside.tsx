@@ -113,7 +113,7 @@ export function useDrawer(openDefault = false) {
   }
 }
 
-type AsideType = 'search' | 'cart' | 'mobile' | 'closed' | 'sidebar-navigation' | 'category-filters'
+type AsideType = 'search' | 'mobile' | 'closed' | 'sidebar-navigation' | 'category-filters'
 type AsideContextValue = {
   type: AsideType
   open: (mode: AsideType) => void

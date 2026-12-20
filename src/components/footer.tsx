@@ -13,8 +13,6 @@ const navigation = {
   ],
   support: [
     { name: 'Contact us', href: '/contact' },
-    { name: 'Your orders', href: '/orders' },
-    { name: 'Your cart', href: '/cart' },
   ],
   company: [
     { name: 'About us', href: '/about-us' },

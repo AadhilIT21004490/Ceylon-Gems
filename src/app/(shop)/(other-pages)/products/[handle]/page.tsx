@@ -2,10 +2,11 @@ import { Divider } from '@/components/divider'
 import { Heading } from '@/components/heading'
 import ProductCardHorizontal from '@/components/product-card-horizontal'
 import { Text } from '@/components/text'
-import { getGemProducts, getProductByHandle } from '@/data'
+import { getShopGemByHandle, getShopGems } from '@/lib/shop-gems'
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react'
 import clsx from 'clsx'
 import { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import FeaturedSection from '../featured-section'
 import ProductDetailContent from '../product-detail-content'
@@ -15,9 +16,14 @@ import { ProductGallery } from '../product-gallery'
 import ProductRelatedSection from '../product-related-section'
 import ProductUsageSection from '../product-usage-section'
 
+async function getStone(handle: string) {
+  const stone = await getShopGemByHandle(handle)
+  return stone ? { ...stone, description: stone.gem?.description ?? '' } : null
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const { handle } = await params
-  const product = await getProductByHandle(handle)
+  const product = await getStone(handle)
   if (!product?.gem) {
     return {
       title: 'Stone not found',
@@ -25,20 +31,27 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
     }
   }
 
-  const { title, description } = product
-  return { title, description }
+  const { title, description, images } = product
+  // Gives the stone's link a photo preview when it is shared, for example in a WhatsApp enquiry.
+  const photos = images.flatMap(({ src, alt }) => (src.startsWith('https://') ? [{ url: src, alt }] : []))
+  return { title, description, openGraph: { title, description, images: photos } }
 }
 
 const tabs = ['About', 'Gem care', 'FAQs']
 
 export default async function Product({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params
-  const product = await getProductByHandle(handle)
+  const product = await getStone(handle)
   if (!product?.gem) {
     return notFound()
   }
 
-  const otherStones = (await getGemProducts()).filter((item) => item.id !== product.id)
+  const requestHeaders = await headers()
+  const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host')
+  const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http'
+  const pageUrl = host ? `${protocol}://${host}/products/${product.handle}` : undefined
+
+  const otherStones = (await getShopGems()).filter((item) => item.id !== product.id)
   const pairedStone = otherStones[0]
   const { images, description, title } = product
   const careImage = otherStones[0]?.images[0]
@@ -61,7 +74,7 @@ export default async function Product({ params }: { params: Promise<{ handle: st
           <div className="w-full pt-10 lg:w-1/2 lg:pt-16 lg:pl-10 xl:pl-14 2xl:pl-16">
             <div className="sticky top-16">
               {/* Heading, Price, Specifications,...  */}
-              <ProductForm product={product} />
+              <ProductForm product={product} pageUrl={pageUrl} />
 
               {pairedStone ? (
                 <div className="mt-10 rounded-lg bg-zinc-100 p-5">

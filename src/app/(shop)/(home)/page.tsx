@@ -4,9 +4,11 @@ import FeatureSection3 from '@/components/sections/feature-section-3'
 import HeroSection3 from '@/components/sections/hero-section-3'
 import SectionCollectionCarousel from '@/components/sections/section-collection-carousel'
 import SectionProductCarousel from '@/components/sections/section-product-carousel'
-import { getGroupCollections } from '@/data'
-import clsx from 'clsx'
+import { getHomeGems } from '@/lib/home-gems'
 import { Metadata } from 'next'
+
+// Stones are read from the database on every visit, so sold or hidden ones disappear straight away.
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Natural Gemstones',
@@ -14,25 +16,40 @@ export const metadata: Metadata = {
     'Discover natural gemstones at Ceylon Lueur, with carat, cut, origin and treatment listed for every stone.',
 }
 
+// Used only when there are too few stones with photos to fill the section.
+const FALLBACK_GARNETS = ['/images/fashion/pyrope.jpg', '/images/fashion/tsavo.jpg', '/images/fashion/spess.jpg']
+const FALLBACK_COLORS = ['/images/fashion/blue.jpg', ...FALLBACK_GARNETS]
+
 export default async function Home() {
-  let groupCollections = await getGroupCollections('fashion')
+  const { groups, ceylon, abroad, colorPhotos, garnetPhotos } = await getHomeGems()
 
   return (
     <div>
       <HeroSection3 />
 
-      <SectionCollectionCarousel className="container mt-20 sm:mt-28 lg:mt-28" groupCollections={groupCollections} />
+      {groups.length ? (
+        <SectionCollectionCarousel className="container mt-20 sm:mt-28 lg:mt-28" groups={groups} />
+      ) : null}
 
-      {groupCollections?.slice(1, 4).map((group, index) => (
+      {ceylon.length ? (
         <SectionProductCarousel
-          key={group.handle}
-          className={clsx('container', index === 0 ? 'mt-44' : 'mt-36')}
-          collections={group.collections}
-          collectionTitle={group.title}
-          collectionHandle="all"
-          collectionDescription={group.description}
+          className="container mt-44"
+          products={ceylon}
+          collectionTitle="Ceylon Stones"
+          collectionHandle="all?origin=ceylon"
+          collectionDescription="Gemstones from Sri Lanka, an island treasured for its stones for centuries."
         />
-      ))}
+      ) : null}
+
+      {abroad.length ? (
+        <SectionProductCarousel
+          className="container mt-36"
+          products={abroad}
+          collectionTitle="Abroad Stones"
+          collectionHandle="all?origin=burmese,colombian,zambian,other"
+          collectionDescription="Remarkable gemstones sourced from around the world to complement our collection."
+        />
+      ) : null}
 
       <FeatureSection2
         className="container mt-20 sm:mt-28 lg:mt-32"
@@ -76,18 +93,13 @@ export default async function Home() {
         heading={`Explore our rare gemstones, shaped by nature and chosen for their <span data-slot="italic">timeless beauty.</span>`}
         collection1={{
           title: 'A world of <br /><span data-slot="italic">colour.</span>',
-          desciption: 'From deep blue sapphire to rich red, green and orange garnets, find the colour that speaks to you.',
-          images: [
-            '/images/fashion/blue.jpg',
-            '/images/fashion/pyrope.jpg',
-            '/images/fashion/tsavo.jpg',
-            '/images/fashion/spess.jpg',
-          ],
+          desciption: 'No two stones share quite the same colour. Find the one that speaks to you.',
+          images: colorPhotos.length > 1 ? colorPhotos : FALLBACK_COLORS,
         }}
         collection2={{
           title: 'The Garnet <br /> <span data-slot="italic">family.</span>',
-          desciption: 'From the fiery red of pyrope to vivid green tsavorite and glowing orange spessartine.',
-          images: ['/images/fashion/pyrope.jpg', '/images/fashion/tsavo.jpg', '/images/fashion/spess.jpg'],
+          desciption: 'Garnet comes in far more than red. Explore the shades in our collection.',
+          images: garnetPhotos.length > 1 ? garnetPhotos : FALLBACK_GARNETS,
         }}
       />
     </div>

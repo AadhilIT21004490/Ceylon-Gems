@@ -31,7 +31,7 @@ const data = [
   {
     id: 4,
     title: 'Simple payment',
-    description: 'Pay by card or bank transfer at checkout.',
+    description: 'Agree your order and payment with us directly on WhatsApp.',
     icon: CreditCardIcon,
   },
   {
