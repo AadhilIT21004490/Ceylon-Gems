@@ -43,11 +43,14 @@ interface FeatureSection3Props {
   collection2?: Collection
 }
 
-/** True on large screens, where the pinned layout has room to fit in one viewport. */
+// Below this screen height the pinned panels would leave too little room for their photos.
+const MIN_PINNED_HEIGHT = 680
+
+/** True on screens wide and tall enough for the pinned layout to fit in one viewport. */
 const useIsDesktop = () => {
   const [isDesktop, setIsDesktop] = useState(false)
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
+    const mq = window.matchMedia(`(min-width: 1024px) and (min-height: ${MIN_PINNED_HEIGHT}px)`)
     const update = () => setIsDesktop(mq.matches)
     update()
     mq.addEventListener('change', update)
@@ -99,33 +102,34 @@ const CollectionCard = ({
       {/* TEXT + SLIDER */}
       <div
         className={clsx(
-          'flex min-w-0 flex-1/2 flex-col gap-8 lg:self-center',
-          reverse ? 'lg:pe-10 xl:pe-16' : 'lg:ps-10 xl:ps-16'
+          'flex min-w-0 flex-1/2 flex-col',
+          // Pinned panels have a fixed height: the photo row takes whatever room the text leaves.
+          pinned ? 'h-full justify-center gap-6 py-6 xl:gap-8' : 'gap-8 lg:self-center',
+          reverse ? 'lg:pe-10 xl:pe-16' : 'lg:ps-10 xl:ps-16',
+          // The card spans the whole screen, so pad the text to line up with the rest of the page.
+          pinned ? (reverse ? 'pl-container' : 'pr-container') : 'px-5 sm:px-8'
         )}
       >
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex shrink-0 items-end justify-between gap-4">
           <Heading dangerouslySetInnerHTML={{ __html: collection.title }}></Heading>
           <ButtonCircle href={'/collections/page-style-2/all'}>
             <ArrowUpRightIcon className="h-4 w-4 text-zinc-50" />
           </ButtonCircle>
         </div>
 
-        <div className="embla-overflow-unset" ref={emblaRef}>
-          <div className="embla__container">
+        <div className={clsx('embla-overflow-unset', pinned && 'max-h-[22rem] min-h-0 flex-1')} ref={emblaRef}>
+          <div className={clsx('embla__container', pinned && 'h-full')}>
             {collection.images
               .filter((_, i) => i !== 0)
               .map((image, index) => (
                 <div
                   key={index}
-                  className="ms-4 min-w-0 embla__slide shrink-0 grow-0 basis-3/4 first:ms-0 sm:basis-2/5"
+                  className={clsx(
+                    'ms-4 min-w-0 embla__slide shrink-0 grow-0 basis-3/4 first:ms-0 sm:basis-2/5',
+                    pinned && 'h-full'
+                  )}
                 >
-                  <div
-                    className={clsx(
-                      'relative w-full',
-                      // Cap slide height when pinned so the whole card fits one screen
-                      pinned ? 'h-[min(34vh,22rem)]' : 'aspect-4/6'
-                    )}
-                  >
+                  <div className={clsx('relative w-full', pinned ? 'h-full' : 'aspect-4/6')}>
                     <Image
                       src={image}
                       alt={'feature-section'}
@@ -139,7 +143,7 @@ const CollectionCard = ({
           </div>
         </div>
 
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex shrink-0 items-end justify-between gap-4">
           <Text className="max-w-sm">{collection.desciption}</Text>
           <Button outline href={'/collections/page-style-2/all'}>
             VIEW STONES
@@ -195,11 +199,11 @@ const PinnedCollections = ({
   return (
     <div ref={wrapperRef} className="relative h-[300vh]">
       <div className="sticky top-0 flex h-dvh flex-col overflow-hidden">
-        <div className={clsx(containerClassName, 'flex h-full w-full flex-col pt-20 pb-10')}>
+        <div className="flex h-full w-full flex-col pt-20 pb-10 [@media(max-height:850px)]:pt-10 [@media(max-height:850px)]:pb-6">
           {/* SECTION HEADING */}
           <motion.div
             style={reduceMotion ? undefined : { y: headingY }}
-            className="flex shrink-0 flex-row items-end justify-between gap-4"
+            className={clsx(containerClassName, 'flex w-full shrink-0 flex-row items-end justify-between gap-4')}
           >
             <div className="flex-1/3">
               <Button href={'/collections/page-style-2/all'} outline>
@@ -210,15 +214,12 @@ const PinnedCollections = ({
           </motion.div>
 
           {/* STAGE */}
-          <div className="relative mt-10 min-h-0 flex-1">
+          <div className="relative mt-10 min-h-0 flex-1 [@media(max-height:850px)]:mt-6">
             {/* Collection 1 */}
-            <motion.div
-              style={reduceMotion ? undefined : { y: c1EnterY }}
-              className="absolute inset-0"
-            >
+            <motion.div style={reduceMotion ? undefined : { y: c1EnterY }} className="absolute inset-0">
               <motion.div
                 style={reduceMotion ? undefined : { scale: c1Scale, y: c1Y }}
-                className="relative h-full origin-top overflow-hidden rounded-2xl bg-white"
+                className="relative h-full origin-top overflow-hidden bg-white"
               >
                 <CollectionCard collection={collection1} pinned />
                 <motion.div
@@ -232,7 +233,7 @@ const PinnedCollections = ({
             {/* Collection 2 */}
             <motion.div
               style={{ y: c2Y }}
-              className="absolute inset-0 overflow-hidden rounded-2xl bg-white shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.25)]"
+              className="absolute inset-0 overflow-hidden bg-white shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.25)]"
             >
               <CollectionCard collection={collection2} reverse pinned />
             </motion.div>
@@ -248,7 +249,7 @@ const PinnedCollections = ({
 const ProgressDots = ({ progress }: { progress: MotionValue<number> }) => {
   const fill = useTransform(progress, [0.15, 0.7], ['0%', '100%'])
   return (
-    <div className="mt-6 flex shrink-0 items-center justify-center gap-3 text-xs font-medium tracking-widest">
+    <div className="mt-6 flex shrink-0 items-center justify-center gap-3 text-xs font-medium tracking-widest [@media(max-height:850px)]:mt-4">
       <span>01</span>
       <div className="relative h-0.5 w-24 overflow-hidden rounded-full bg-cyprus/15">
         <motion.div style={{ width: fill }} className="absolute inset-y-0 left-0 bg-cyprus" />
@@ -288,8 +289,8 @@ const FeatureSection3 = ({
   // Mobile / tablet: stacked rows are too tall to pin, so use the normal flow layout
   return (
     <div className={clsx('overflow-hidden', className)}>
-      <div className={containerClassName}>
-        <div className="flex flex-col justify-between gap-4">
+      <div>
+        <div className={clsx(containerClassName, 'flex flex-col justify-between gap-4')}>
           <div>
             <Button href={'/collections/page-style-2/all'} outline>
               Our stones

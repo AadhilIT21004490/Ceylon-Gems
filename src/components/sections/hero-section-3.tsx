@@ -19,11 +19,14 @@ interface Slide {
   eyebrow: string
   title: React.ReactNode
   description: string
+  /** Which part of the photo stays in view when a narrow screen crops it. Defaults to the centre. */
+  focus?: string
 }
 
 const SLIDES: Slide[] = [
   {
-    image: '/images/fashion/hr1.jpg',
+    image: '/images/fashion/hr6.PNG',
+    focus: 'object-[22%_50%]',
     eyebrow: 'Ceylon Heritage',
     title: (
       <>
@@ -52,6 +55,38 @@ const SLIDES: Slide[] = [
       </>
     ),
     description: 'Every stone is traced from mine to market, cut by master artisans with generations of craft.',
+  },
+  {
+    image: '/images/fashion/hr4.jpg',
+    eyebrow: 'Golden Hues',
+    title: (
+      <>
+        Warmth worn <br /> with <span data-slot="italic">Grace.</span>
+      </>
+    ),
+    description: 'Sunlit yellow sapphires that bring a warm, golden glow to every look.',
+  },
+  {
+    image: '/images/fashion/hr5.jpg',
+    eyebrow: 'Timeless Sparkle',
+    title: (
+      <>
+        Brilliance in <br /> every <span data-slot="italic">Detail.</span>
+      </>
+    ),
+    description: 'Bright, clear stones that catch the light from every angle.',
+  },
+  {
+    image: '/images/fashion/hr7.jpg',
+    // The ring sits left of centre
+    focus: 'object-[22%_50%]',
+    eyebrow: 'Yours to Discover',
+    title: (
+      <>
+        A stone that is <br /> truly <span data-slot="italic">Yours.</span>
+      </>
+    ),
+    description: 'Find a stone you love, then message us on WhatsApp to talk it through.',
   },
 ]
 
@@ -150,7 +185,7 @@ const HeroSection3 = ({ className }: HeroSection3Props) => {
             <Image
               src={slide.image}
               alt={slide.eyebrow}
-              className="pointer-events-none object-cover object-center select-none"
+              className={clsx('pointer-events-none object-cover select-none', slide.focus ?? 'object-center')}
               fill
               priority={index === 0}
               sizes="100vw"

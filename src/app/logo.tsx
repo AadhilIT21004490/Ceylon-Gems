@@ -1,10 +1,17 @@
-import Image from 'next/image'
 import clsx from 'clsx'
+import Image from 'next/image'
 
-export function Logo({ className }: { className?: string }) {
+const SOURCES = {
+  // White, for the dark green header and photos
+  light: '/images/fashion/wht.png',
+  // Green with the coloured gem, for white or pale backgrounds
+  color: '/images/fashion/clr.png',
+}
+
+export function Logo({ className, variant = 'light' }: { className?: string; variant?: keyof typeof SOURCES }) {
   return (
     <Image
-      src="/images/fashion/wht.png"
+      src={SOURCES[variant]}
       alt="Ceylon Lueur"
       width={256}
       height={64}

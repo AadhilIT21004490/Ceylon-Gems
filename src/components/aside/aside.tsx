@@ -69,7 +69,7 @@ export function Aside({
                           <span className="font-serif text-2xl font-medium">{heading}</span>
                         </DialogTitle>
                       )}
-                      {logoOnHeading && <Logo />}
+                      {logoOnHeading && <Logo variant="color" />}
                     </>
                   )}
 

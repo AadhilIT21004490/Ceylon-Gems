@@ -94,7 +94,7 @@ const Page = () => {
           <div className="mt-auto flex flex-col gap-8 sm:flex-row lg:gap-6 xl:gap-2.5">
             <div className="flex-1/2 xl:flex-1/3">
               <Image
-                src={'/images/skincare/feature-6.webp'}
+                src={'/images/fashion/con1.jpg'}
                 width={494}
                 height={529}
                 alt={'feature-1-2'}
