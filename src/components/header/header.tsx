@@ -1,27 +1,33 @@
 import { Logo } from '@/app/logo'
-import { getFashionCollections } from '@/data'
+import type { TCollection } from '@/data'
 import clsx from 'clsx'
 import Link from 'next/link'
 import { TextLink } from '../text'
-import HeaderScrollWrapper from './header-scroll-wrapper'
 import DropdownMenuPopover from './dropdown-menu-popover'
 import HamburgerIconMenu from './hamburger-icon-menu'
+import HeaderScrollWrapper from './header-scroll-wrapper'
 import MegaMenuPopover, { MegaMenuPopoverProps } from './mega-menu-popover'
 import SearchIconPopover from './search-icon-popover'
-import UserIconPopover from './user-icon-popover'
 
 const stone_menu = [
   { name: 'All gemstones', href: '/collections/page-style-2/all' },
-  { name: 'Blue sapphire', href: '/collections/page-style-2/blue-sapphire' },
-  { name: 'Pyrope garnet', href: '/collections/page-style-2/pyrope-garnet' },
-  { name: 'Tsavorite', href: '/collections/page-style-2/tsavorite' },
-  { name: 'Spessartine', href: '/collections/page-style-2/spessartine' },
+  { name: 'Blue sapphire', href: '/collections/page-style-2/all?color=blue&type=sapphire' },
+  { name: 'Yellow sapphire', href: '/collections/page-style-2/all?color=yellow&type=sapphire' },
+  { name: 'Diamond', href: '/collections/page-style-2/all?type=diamond' },
+  { name: 'Padparadscha', href: '/collections/page-style-2/all?type=padparadscha' },
 ]
 const company_menu = [
   { name: 'About us', href: '/about-us' },
   { name: 'Contact us', href: '/contact' },
-  { name: 'Journal', href: '/blog' },
+  //{ name: 'Journal', href: '/blog' },
 ]
+// The three pictures in the "View All" menu. Each handle is the shop page they open, with its filters.
+const featuredCollections: TCollection[] = [
+  { title: 'Blue Sapphire', handle: 'all?color=blue&type=sapphire', image: '/images/fashion/blue.jpg' },
+  { title: 'Yellow Sapphire', handle: 'all?color=yellow&type=sapphire', image: '/images/fashion/yellow.jpg' },
+  { title: 'Diamond', handle: 'all?type=diamond', image: '/images/fashion/diam.jpg' },
+].map((item) => ({ ...item, id: item.handle, description: '', updatedAt: '', products: [] }))
+
 const mega_menus = [
   {
     name: 'Gemstones',
@@ -47,9 +53,6 @@ interface HeaderProps {
 }
 
 const Header = async ({ className, hasBottomBorder = true, variant = 'default', megamenuVariant }: HeaderProps) => {
-  const collections = await getFashionCollections()
-  const featuredCollections = collections.slice(0, 3) // Get 3 collections
-
   return (
     <HeaderScrollWrapper variant={variant}>
       <header className={clsx(className, 'group relative z-10 w-full')}>
@@ -68,7 +71,7 @@ const Header = async ({ className, hasBottomBorder = true, variant = 'default', 
             <div className="flex lg:flex-1">
               <Link href="/" className="-m-1.5 p-1.5">
                 <span className="sr-only">Ceylon Lueur</span>
-                <Logo className="h-12"/>
+                <Logo className="h-12" />
               </Link>
             </div>
 
@@ -87,7 +90,7 @@ const Header = async ({ className, hasBottomBorder = true, variant = 'default', 
                 featuredCollections={featuredCollections}
                 variant={megamenuVariant}
               >
-                View All 
+                View All
               </MegaMenuPopover>
 
               {/* TEXT LINKS */}

@@ -1,19 +1,18 @@
 import { Logo } from '@/app/logo'
 import clsx from 'clsx'
+import Image from 'next/image'
 import Link from 'next/link'
 import { Text } from './text'
 
 const navigation = {
   shop: [
     { name: 'All gemstones', href: '/collections/page-style-2/all' },
-    { name: 'Blue sapphire', href: '/collections/page-style-2/blue-sapphire' },
-    { name: 'Pyrope garnet', href: '/collections/page-style-2/pyrope-garnet' },
-    { name: 'Tsavorite', href: '/collections/page-style-2/tsavorite' },
-    { name: 'Spessartine', href: '/collections/page-style-2/spessartine' },
+    { name: 'Blue sapphire', href: '/collections/page-style-2/all?color=blue&type=sapphire' },
+    { name: 'Yellow sapphire', href: '/collections/page-style-2/all?color=yellow&type=sapphire' },
+    { name: 'Diamond', href: '/collections/page-style-2/all?type=diamond' },
+    { name: 'Padparadscha', href: '/collections/page-style-2/all?type=padparadscha' },
   ],
-  support: [
-    { name: 'Contact us', href: '/contact' },
-  ],
+  support: [{ name: 'Contact us', href: '/contact' }],
   company: [
     { name: 'About us', href: '/about-us' },
     { name: 'Journal', href: '/blog' },
@@ -91,7 +90,10 @@ export default function Footer({ className }: FooterProps) {
                 <ul role="list" className="mt-6 space-y-4">
                   {navigation.shop.map((item) => (
                     <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand">
+                      <Link
+                        href={item.href}
+                        className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand"
+                      >
                         {item.name}
                       </Link>
                     </li>
@@ -103,7 +105,10 @@ export default function Footer({ className }: FooterProps) {
                 <ul role="list" className="mt-6 space-y-4">
                   {navigation.support.map((item) => (
                     <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand">
+                      <Link
+                        href={item.href}
+                        className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand"
+                      >
                         {item.name}
                       </Link>
                     </li>
@@ -117,7 +122,10 @@ export default function Footer({ className }: FooterProps) {
                 <ul role="list" className="mt-6 space-y-4">
                   {navigation.company.map((item) => (
                     <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand">
+                      <Link
+                        href={item.href}
+                        className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand"
+                      >
                         {item.name}
                       </Link>
                     </li>
@@ -129,7 +137,10 @@ export default function Footer({ className }: FooterProps) {
                 <ul role="list" className="mt-6 space-y-4">
                   {navigation.legal.map((item) => (
                     <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand">
+                      <Link
+                        href={item.href}
+                        className="text-sm/6 text-sand/70 uppercase transition-colors hover:text-sand"
+                      >
                         {item.name}
                       </Link>
                     </li>
@@ -149,9 +160,27 @@ export default function Footer({ className }: FooterProps) {
               </Link>
             ))}
           </div>
-          <Text className="mt-8 text-sm/6 text-sand/70 md:order-1 md:mt-0">
-            &copy; {new Date().getFullYear()} Ceylon Lueur. All rights reserved.
-          </Text>
+          <div className="mt-8 md:order-1 md:mt-0">
+            <Text className="text-sm/6 text-sand/70">
+              &copy; {new Date().getFullYear()} Ceylon Lueur. All rights reserved.
+            </Text>
+            <a
+              href="https://www.a2labz.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 flex w-fit items-center gap-x-2 text-xs text-sand/70 uppercase transition-colors hover:text-sand"
+            >
+              <span>Developed by</span>
+              {/* Trimmed and resized from a2lg.png */}
+              <Image
+                src="/images/fashion/a2labz-logo.png"
+                alt="A2labz"
+                width={800}
+                height={163}
+                className="h-5 w-auto"
+              />
+            </a>
+          </div>
         </div>
       </div>
     </footer>
